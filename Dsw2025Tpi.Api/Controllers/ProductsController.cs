@@ -30,7 +30,7 @@ public class ProductsController : ControllerBase
        
         var result =  await _service.GetProducts(filter);
 
-        if (result.ProductItems == null || !result.ProductItems.Any())
+        if (result.ProductItems == null || result.ProductItems.Count == 0)
         {
             _logger.LogWarning("No se encontraron productos activos.");
             return NoContent();
@@ -47,7 +47,7 @@ public class ProductsController : ControllerBase
 
         var result = await _service.GetProducts(request, includeInactive: true);
 
-        if (result.ProductItems == null || !result.ProductItems.Any())
+        if (result.ProductItems == null || result.ProductItems.Count == 0)
         {
             
             Response.Headers.Append("X-Message", "There are no products found");

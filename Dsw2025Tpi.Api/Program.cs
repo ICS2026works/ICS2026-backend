@@ -1,3 +1,4 @@
+using Dsw2025Tpi.Api.Configurations;
 using Dsw2025Tpi.Api.NewFolder;
 using Dsw2025Tpi.Application.Services;
 using Dsw2025Tpi.Data;
@@ -18,6 +19,11 @@ namespace Dsw2025Tpi.Api;
 
 public partial class Program
 {
+    private static readonly JsonSerializerOptions AdminJsonSerializerOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+    };
+
     public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
@@ -97,7 +103,7 @@ public partial class Program
 
 
         var jwtConfig = builder.Configuration.GetSection("Jwt");
-        var keyText = jwtConfig["Key"] ?? throw new ArgumentNullException("JWT Key");
+        var keyText = jwtConfig["Key"] ?? throw new InvalidOperationException("La configuración Jwt:Key es obligatoria.");
         var key = Encoding.UTF8.GetBytes(keyText);
 
         builder.Services.AddAuthentication(options =>
@@ -176,10 +182,7 @@ public partial class Program
                 if (File.Exists(jsonFilePath))
                 {
                     string json = await File.ReadAllTextAsync(jsonFilePath);
-                    var adminsToSeed = JsonSerializer.Deserialize<List<AdminUser>>(json, new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true,
-                    });
+                    var adminsToSeed = JsonSerializer.Deserialize<List<AdminUser>>(json, AdminJsonSerializerOptions);
 
                     if (adminsToSeed != null)
                     {
