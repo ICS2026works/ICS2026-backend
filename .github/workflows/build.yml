@@ -55,7 +55,7 @@ jobs:
            throw "GitHub Actions secret SONAR_TOKEN is required."
          }
 
-         dotnet sonarscanner begin /k:"$env:SONAR_PROJECT_KEY" /o:"$env:SONAR_ORGANIZATION" "/d:sonar.token=$env:SONAR_TOKEN" "/d:sonar.cs.opencover.reportsPaths=**/TestResults/**/coverage.opencover.xml" "/d:sonar.exclusions=**/bin/**,**/obj/**,**/Migrations/**"
+         dotnet sonarscanner begin /k:"$env:SONAR_PROJECT_KEY" /o:"$env:SONAR_ORGANIZATION" "/d:sonar.token=$env:SONAR_TOKEN" "/d:sonar.cs.opencover.reportsPaths=**/TestResults/**/coverage.opencover*.xml" "/d:sonar.exclusions=**/bin/**,**/obj/**,**/Migrations/**"
          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
      - name: Build solution
@@ -67,7 +67,10 @@ jobs:
      - name: Run tests and collect OpenCover
        shell: pwsh
        run: |
-         dotnet test Dsw2025Tpi.sln --no-build --configuration Release -p:CollectCoverage=true -p:CoverletOutput=TestResults/ -p:CoverletOutputFormat=opencover
+         dotnet test tests/dsw2025tpi.UnitTests/dsw2025tpi.UnitTests.csproj --no-build --configuration Release --results-directory tests/dsw2025tpi.UnitTests/TestResults -- --coverlet --coverlet-output-format opencover
+         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+         dotnet test tests/dsw2025tpi.IntegrationTests/dsw2025tpi.IntegrationTests.csproj --no-build --configuration Release --results-directory tests/dsw2025tpi.IntegrationTests/TestResults -- --coverlet --coverlet-output-format opencover
          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
      - name: End SonarCloud analysis
